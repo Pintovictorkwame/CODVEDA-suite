@@ -1,0 +1,310 @@
+:root {
+    --bg-gradient: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+    --card-bg: rgba(255, 255, 255, 0.1);
+    --text-primary: #fff;
+    --text-input: #333;
+    --btn-primary: #ff5945;
+    --btn-primary-hover: #e04835;
+    --btn-edit: #4b7bec;
+    --btn-delete: #fc5c65;
+    --checked-color: #d1d1d1;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    font-family: 'Poppins', sans-serif;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--bg-gradient);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+}
+
+.container {
+    width: 100%;
+    max-width: 540px;
+    height: 700px;
+    background: var(--card-bg);
+    margin: 20px auto;
+    border-radius: 16px;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(10.6px);
+    -webkit-backdrop-filter: blur(10.6px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    position: relative;
+    overflow: hidden;
+    padding: 20px;
+    /* FIX: Make container a flex column to manage inner layout */
+    display: flex;
+    flex-direction: column;
+}
+
+.todo-app {
+    /* FIX: Make todo-app fill the container and manage its own flex */
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+}
+
+.todo-app h2 {
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    font-weight: 600;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    /* Keep it at the top, don't allow shrinking */
+    flex-shrink: 0;
+}
+
+.todo-app h2 img {
+    width: 35px;
+    margin-left: 15px;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+}
+
+/* List Container - Fixed for proper scrolling */
+#list-container {
+    /* FIX: Use flex to manage available space */
+    flex: 1;
+    min-height: 0;
+    /* Crucial for flex scrolling in Chrome */
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px 5px 90px 5px;
+    /* Bottom padding for input row */
+    margin-bottom: 0;
+    /* Ensure new items appear at the bottom */
+    justify-content: flex-start;
+    /* Changed from flex-end to prevent clipping */
+}
+
+/* Scrollbar styling */
+#list-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+#list-container::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+}
+
+#list-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 3px;
+}
+
+/* List Item Styling */
+ul li {
+    list-style: none;
+    font-size: 16px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 8px;
+    padding: 12px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s, opacity 0.3s;
+    user-select: none;
+    width: 100%;
+    animation: fadeIn 0.3s ease;
+    /* Prevent items from shrinking */
+    flex-shrink: 0;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+ul li:hover {
+    transform: scale(1.01);
+}
+
+.task-content {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    cursor: pointer;
+    overflow: hidden;
+    min-width: 0;
+    /* Allow text truncation */
+}
+
+/* Custom Checkbox Circle */
+.task-content::before {
+    content: '';
+    display: inline-block;
+    height: 24px;
+    width: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--btn-primary);
+    margin-right: 15px;
+    flex-shrink: 0;
+    transition: all 0.2s;
+}
+
+/* Checked State */
+ul li.checked .task-content {
+    color: var(--checked-color);
+    text-decoration: line-through;
+}
+
+ul li.checked .task-content::before {
+    background: var(--btn-primary);
+    border-color: var(--btn-primary);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath fill='white' d='M416 128L192 384l-96-96'/%3E%3C/svg%3E");
+    background-size: 60%;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.task-text {
+    word-break: break-word;
+    outline: none;
+    padding: 2px 5px;
+    border-radius: 4px;
+    transition: background 0.2s;
+    /* Allow text to wrap and take available space */
+    flex: 1;
+    min-width: 0;
+}
+
+.task-text[contenteditable="true"] {
+    background: #fff;
+    border: 1px solid #ccc;
+    cursor: text;
+    text-decoration: none !important;
+}
+
+/* Action Buttons */
+.actions {
+    display: flex;
+    gap: 8px;
+    margin-left: 10px;
+    opacity: 0.7;
+    /* Keep buttons from shrinking */
+    flex-shrink: 0;
+}
+
+ul li:hover .actions {
+    opacity: 1;
+}
+
+.action-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s;
+    font-size: 18px;
+    color: #555;
+    background: #f0f2f5;
+    flex-shrink: 0;
+}
+
+.action-btn:hover {
+    background: #e1e4e8;
+    color: var(--text-input);
+}
+
+.delete-btn:hover {
+    background: var(--btn-delete);
+    color: #fff;
+}
+
+.edit-btn:hover {
+    background: var(--btn-edit);
+    color: #fff;
+}
+
+/* Input Row - Absolute at bottom */
+.row {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    align-items: center;
+    background: #fff;
+    border-radius: 40px;
+    padding-left: 20px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    z-index: 20;
+    /* Keep input row at bottom */
+    flex-shrink: 0;
+}
+
+input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 15px 10px;
+    font-size: 16px;
+    color: var(--text-input);
+}
+
+button.add-btn {
+    border: none;
+    outline: none;
+    padding: 16px 40px;
+    background: var(--btn-primary);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 40px;
+    transition: all 0.3s ease;
+}
+
+button.add-btn:hover {
+    background: var(--btn-primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* Remove or comment out this rule as it can cause issues */
+/* #list-container li:first-child {
+    margin-top: auto;
+} */
+
+/* Optional: Add a fade effect at the top when scrolled */
+#list-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 10px;
+    background: linear-gradient(to bottom, var(--card-bg), transparent);
+    pointer-events: none;
+    z-index: 5;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+#list-container.scrolled::before {
+    opacity: 1;
+}
